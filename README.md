@@ -70,13 +70,26 @@ npm run typecheck
 npm run build
 ```
 
-## Deployment
+## Deployment (Vercel)
 
-1. Push to GitHub and import the project in Vercel.
-2. Add every variable from `.env.example` to the Vercel project.
-3. Set `NEXT_PUBLIC_APP_URL` to the production URL.
-4. Add the production callback URL to the Google OAuth client.
-5. Deploy. Vercel Cron picks up `vercel.json` automatically.
+1. Open https://vercel.com/new/clone?repository-url=https://github.com/prince2-cyber/jobhunter-ai and import the repository. Framework is detected as Next.js. Keep the default build settings.
+2. Add these environment variables in the import screen (copy the values from `.env.vercel.local` in the local project, which is never committed):
+
+   | Key | Notes |
+   | --- | --- |
+   | `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Server only |
+   | `TOKEN_ENCRYPTION_KEY` | 32-byte base64 key |
+   | `EMAIL_SENDING_ENABLED` | `0` until Gmail is connected |
+   | `CRON_SECRET` | Random string sent by Vercel Cron |
+   | `NEXT_PUBLIC_APP_URL` | The production URL, e.g. `https://jobhunter-ai.vercel.app` |
+
+3. Click **Deploy**. The build runs `next build`.
+4. Open the production URL and create the owner account.
+5. Optional: set `OPENAI_API_KEY`, `RESEND_API_KEY` and `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in Project Settings, then redeploy.
+6. For Gmail, add `{NEXT_PUBLIC_APP_URL}/api/gmail/callback` as an authorized redirect URI in Google Cloud Console.
+7. Vercel Cron reads `vercel.json` and runs `/api/cron/daily` at 06:30 Africa/Harare. No extra setting is needed.
 
 ## Notes
 
