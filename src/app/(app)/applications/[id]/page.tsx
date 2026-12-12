@@ -107,14 +107,14 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
 
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <SectionCard title="Application email" description={application.subject ?? "No subject"}>
-          <pre className="whitespace-pre-wrap font-sans text-sm leading-6">{application.body ?? "No body stored."}</pre>
+          <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-6">{application.body ?? "No body stored."}</pre>
         </SectionCard>
 
         <div className="space-y-6">
           {documents && documents.length > 0 ? (
             documents.map((document) => (
               <SectionCard key={document.id} title={document.title} description={document.kind.replace(/_/g, " ")}>
-                <pre className="whitespace-pre-wrap font-sans text-sm leading-6 muted">{document.content}</pre>
+                <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-6 muted">{document.content}</pre>
               </SectionCard>
             ))
           ) : (
@@ -128,7 +128,7 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
               <a href={job.source_url} target="_blank" rel="noreferrer noopener" className="btn btn-secondary w-full">
                 Open original listing
               </a>
-              <Link href={`/jobs/${job.id}`} className="btn btn-secondary mt-2 w-full">
+              <Link href={`/jobs/${job.id}`} className="btn btn-ghost mt-2 w-full">
                 View compatibility analysis
               </Link>
             </SectionCard>

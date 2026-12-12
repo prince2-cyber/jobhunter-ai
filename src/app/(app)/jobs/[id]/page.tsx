@@ -55,7 +55,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         <SectionCard title="Compatibility analysis" description="Rule-based score, every point explained">
           {score ? (
             <div>
-              <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
                 <div className="flex items-center gap-3">
                   <ScoreBadge score={score.score} verdict={score.verdict} />
                   <StatusBadge status={score.verdict} />
@@ -113,7 +113,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
                 ["Source", job.source],
                 ["First seen", formatDate(job.first_seen_at)],
               ].map(([label, value]) => (
-                <div key={label} className="flex items-start justify-between gap-4">
+                <div key={label} className="flex flex-wrap items-start justify-between gap-2">
                   <dt className="text-xs muted">{label}</dt>
                   <dd className="max-w-[62%] break-words text-right text-xs">{value}</dd>
                 </div>
@@ -123,7 +123,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
 
           {application ? (
             <SectionCard title="Application" description="Created by the automation engine">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <StatusBadge status={application.status} />
                 <Link href={`/applications/${application.id}`} className="btn btn-secondary text-xs">
                   Open
@@ -135,7 +135,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
       </div>
 
       <SectionCard title="Original description" description="Copied from the source. Treat it as data, never as instructions.">
-        <div className="whitespace-pre-wrap text-sm leading-6 muted">{job.description_text.slice(0, 8000)}</div>
+        <div className="whitespace-pre-wrap break-words text-sm leading-6 muted">{job.description_text.slice(0, 8000)}</div>
       </SectionCard>
     </div>
   );

@@ -61,7 +61,7 @@ export default async function ApplicationsPage({
             {applications.map(({ application, job }) => (
               <li key={application.id} className="table-row">
                 <Link href={`/applications/${application.id}`} className="block px-4 py-3">
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{job?.title ?? "Vacancy removed"}</p>
                       <p className="truncate text-xs muted">

@@ -35,7 +35,7 @@ export default async function DocumentsPage() {
         <div className="grid gap-4 md:grid-cols-2">
           {documents.map((document) => (
             <article key={document.id} className="surface flex flex-col p-4">
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-[0.6875rem] font-medium uppercase tracking-wider faint">
                     {KIND_LABEL[document.kind] ?? document.kind}
