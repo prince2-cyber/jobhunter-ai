@@ -84,12 +84,15 @@ npm run build
    | `EMAIL_SENDING_ENABLED` | `0` until Gmail is connected |
    | `CRON_SECRET` | Random string sent by Vercel Cron |
    | `NEXT_PUBLIC_APP_URL` | The production URL, e.g. `https://jobhunter-ai.vercel.app` |
+   | `OPENAI_MODEL` | Optional. Model name for OpenAI. Default `gpt-4o-mini` |
+   | `COMPANY_FEED_URLS` | Optional. Comma-separated RSS feeds of target companies |
 
 3. Click **Deploy**. The build runs `next build`.
 4. Open the production URL and create the owner account.
 5. Optional: set `OPENAI_API_KEY`, `RESEND_API_KEY` and `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in Project Settings, then redeploy.
-6. For Gmail, add `{NEXT_PUBLIC_APP_URL}/api/gmail/callback` as an authorized redirect URI in Google Cloud Console.
-7. Vercel Cron reads `vercel.json` and runs `/api/cron/daily` at 06:30 Africa/Harare. No extra setting is needed.
+6. Check the deploy wiring at `{NEXT_PUBLIC_APP_URL}/api/health`. The route lists which environment variables are set (names only), and says if Supabase answers and if `public/portfolio/PORTFOLIO.pdf` can be read. It returns 200 when every required variable is set and both checks pass, 503 otherwise.
+7. For Gmail, add `{NEXT_PUBLIC_APP_URL}/api/gmail/callback` as an authorized redirect URI in Google Cloud Console.
+8. Vercel Cron reads `vercel.json` and runs `/api/cron/daily` at 06:30 Africa/Harare. No extra setting is needed.
 
 ## Notes
 
