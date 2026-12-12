@@ -70,7 +70,7 @@ export default async function DashboardPage() {
             <ul>
               {qualified.map(({ job, score }) => (
                 <li key={job.id} className="table-row px-4 py-3 first:border-t-0">
-                  <Link href={`/jobs/${job.id}`} className="flex items-start justify-between gap-4">
+                  <Link href={`/jobs/${job.id}`} className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{job.title}</p>
                       <p className="mt-0.5 truncate text-xs muted">
@@ -104,7 +104,7 @@ export default async function DashboardPage() {
               {applications.map(({ application, job }) => (
                 <li key={application.id} className="table-row px-4 py-3 first:border-t-0">
                   <Link href={`/applications/${application.id}`} className="block">
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <p className="truncate text-sm font-medium">{job?.title ?? "Vacancy removed"}</p>
                       <StatusBadge status={application.status} />
                     </div>
