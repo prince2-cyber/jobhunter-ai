@@ -70,6 +70,14 @@ npm run typecheck
 npm run build
 ```
 
+
+## Preview
+
+Local dev server: http://127.0.0.1:3000
+
+- Sign in at `/login`, create the owner account, complete the profile and preferences.
+- The preview is served by `npm run dev` (Next.js 15). Production deployment to Vercel is pending a valid Vercel integration token.
+
 ## Deployment
 
 1. Push to GitHub and import the project in Vercel.
