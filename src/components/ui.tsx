@@ -129,7 +129,7 @@ export function SectionCard({
 }) {
   return (
     <section className="surface overflow-hidden">
-      <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] px-4 py-3.5">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] px-4 py-3.5">
         <div>
           <h2 className="text-sm font-semibold">{title}</h2>
           {description ? <p className="mt-0.5 text-xs muted">{description}</p> : null}
@@ -145,7 +145,7 @@ export function BreakdownBar({ label, points, max, detail }: { label: string; po
   const percent = max > 0 ? Math.round((points / max) * 100) : 0;
   return (
     <div className="py-2.5">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
         <span className="text-sm">{label}</span>
         <span className="metric-value text-xs muted">
           {points}/{max}

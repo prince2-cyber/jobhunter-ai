@@ -137,7 +137,8 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden">
+      {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[228px] flex-col border-r border-[var(--border)] bg-[var(--bg)] px-3 py-5 lg:flex">
         <Link href="/dashboard" className="mb-7 flex items-center gap-2 px-2">
           <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent)] text-[0.7rem] font-bold text-white">
@@ -158,7 +159,7 @@ export function AppShell({
               {gmailConnected ? "Gmail connected" : "Gmail not connected"}
             </p>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="truncate text-xs faint" title={email}>
               {email}
             </span>
@@ -177,6 +178,7 @@ export function AppShell({
         </div>
       </aside>
 
+      {/* Mobile top bar */}
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg)] px-4 py-3 lg:hidden">
         <Link href="/dashboard" className="flex items-center gap-2">
           <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--accent)] text-[0.6rem] font-bold text-white">
@@ -199,6 +201,17 @@ export function AppShell({
           </button>
         </div>
       </div>
+
+      {open ? (
+        <div className="border-b border-[var(--border)] bg-[var(--bg)] px-3 py-3 lg:hidden">
+          {nav}
+          <form action={signOutAction} className="mt-2 border-t border-[var(--border)] pt-2">
+            <button type="submit" className="btn btn-ghost w-full justify-start">
+              Sign out
+            </button>
+          </form>
+        </div>
+      ) : null}
 
       <div className="lg:pl-[228px]">
         <div className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6 lg:py-9">{children}</div>
