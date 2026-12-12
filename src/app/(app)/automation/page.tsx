@@ -119,7 +119,7 @@ export default async function AutomationPage() {
             <p className="mt-1 text-xs faint">Sent through Resend when RESEND_API_KEY is set.</p>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[var(--border)] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
             <p className="text-xs faint">Never sends to guessed addresses.</p>
             <button type="submit" className="btn btn-primary">
               Save settings

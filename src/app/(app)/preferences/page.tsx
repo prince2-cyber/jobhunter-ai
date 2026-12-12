@@ -142,7 +142,7 @@ export default async function PreferencesPage() {
             />
           </div>
 
-          <div className="flex items-center justify-between border-t border-[var(--border)] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
             <p className="text-xs faint">A run uses these rules immediately.</p>
             <button type="submit" className="btn btn-primary">
               Save preferences

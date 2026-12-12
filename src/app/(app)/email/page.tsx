@@ -60,7 +60,7 @@ export default async function EmailPage({
           description={account ? "One Gmail account per user" : "No Gmail account connected"}
         >
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-medium">{account?.account_email ?? "Not connected"}</p>
                 <p className="text-xs muted">
@@ -119,7 +119,7 @@ export default async function EmailPage({
             <ul>
               {logs.map((entry) => (
                 <li key={entry.id} className="table-row px-4 py-3">
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-sm">{entry.subject}</p>
                       <p className="truncate text-xs muted">

@@ -133,7 +133,7 @@ export default async function ProfilePage() {
             />
           </div>
 
-          <div className="flex items-center justify-between border-t border-[var(--border)] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
             <p className="text-xs faint">Saved to your own Supabase row, protected by RLS.</p>
             <button type="submit" className="btn btn-primary">
               Save profile
