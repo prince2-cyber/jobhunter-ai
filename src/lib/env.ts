@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+/**
+ * Server-side environment access.
+ *
+ * Parsing is lazy: a missing variable must not crash the build, but any code
+ * path that actually needs the value fails fast with a readable message.
+ */
+
 const serverSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20),
@@ -36,6 +43,7 @@ export function getEnv(): ServerEnv {
   return cached;
 }
 
+/** True when the app has the minimum configuration to talk to Supabase. */
 export function isSupabaseConfigured(): boolean {
   return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 }

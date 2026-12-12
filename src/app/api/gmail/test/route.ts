@@ -7,6 +7,10 @@ import { errorMessage } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Sends a single test email to the connected account itself.
+ * Only runs when EMAIL_SENDING_ENABLED=1.
+ */
 export async function POST() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

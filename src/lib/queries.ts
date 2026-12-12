@@ -1,6 +1,11 @@
 import type { TypedSupabaseClient } from "@/lib/supabase/server";
 import type { Application, ApplicationStatus, DashboardMetrics, DiscoveredJob, JobScore, ScoreVerdict } from "@/lib/types";
 
+/**
+ * Read helpers for the dashboard. Every query runs through the user-scoped
+ * client, so row level security does the filtering.
+ */
+
 export interface ShellState {
   paused: boolean;
   gmailConnected: boolean;

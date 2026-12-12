@@ -6,6 +6,10 @@ import type { Database } from "@/lib/db-types";
 
 export type TypedSupabaseClient = SupabaseClient<Database>;
 
+/**
+ * Request-scoped Supabase client. Uses the anon key plus the user's cookies,
+ * so every query is filtered by row level security.
+ */
 export async function createSupabaseServerClient(): Promise<TypedSupabaseClient> {
   if (!isSupabaseConfigured()) {
     throw new Error("Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.");

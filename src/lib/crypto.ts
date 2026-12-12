@@ -1,5 +1,10 @@
 import crypto from "node:crypto";
 
+/**
+ * AES-256-GCM helpers for OAuth token storage at rest.
+ * Format: v1:<iv-b64>:<tag-b64>:<ciphertext-b64>
+ */
+
 const PREFIX = "v1";
 
 function getKey(raw?: string): Buffer {

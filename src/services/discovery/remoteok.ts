@@ -18,6 +18,11 @@ interface RemoteOkJob {
   legal?: string;
 }
 
+/**
+ * Remote OK public JSON feed. The first array element is a legal notice, not a
+ * job. Remote OK asks that listings link back to the original page.
+ * Docs: https://remoteok.com/api
+ */
 export const remoteOkAdapter: DiscoveryAdapter = {
   id: "remoteok",
   name: "Remote OK",

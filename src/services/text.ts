@@ -24,6 +24,7 @@ export function collapseWhitespace(input: string): string {
   return input.replace(/\s+/g, " ").trim();
 }
 
+/** Lowercase, strip punctuation and common suffixes for duplicate detection. */
 export function normalizeKey(input: string): string {
   return input
     .toLowerCase()
@@ -46,9 +47,11 @@ export function normalizeCompany(input: string): string {
   return normalizeKey(input);
 }
 
+/** Deterministic short hash for duplicate applications across sources. */
 export function dedupeHash(company: string, title: string, sourceJobId?: string): string {
   const base = `${normalizeCompany(company)}::${normalizeTitle(title)}`;
   const trimmed = base.replace(/[^a-z0-9:]/g, "");
+  // Keep the source id out of the hash: the same vacancy on two sources must collapse.
   void sourceJobId;
   return trimmed.slice(0, 180);
 }
@@ -97,6 +100,7 @@ export function isFreeEmailDomain(email: string): boolean {
   return FREE_EMAIL_DOMAINS.has(emailDomain(email));
 }
 
+/** Very small sample of known throwaway providers; plus obvious test domains. */
 const DISPOSABLE_HINTS = ["mailinator", "tempmail", "10minutemail", "guerrillamail", "trashmail", "yopmail", "sharklasers"];
 
 export function isDisposableEmail(email: string): boolean {

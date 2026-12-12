@@ -12,6 +12,15 @@ import type {
   RecruiterContact,
 } from "./types";
 
+/**
+ * Hand-written Database type for the Supabase client.
+ * It mirrors supabase/migrations/0001_init.sql.
+ *
+ * Row/Insert/Update types are intersected with Record<string, unknown> so the
+ * schema satisfies Supabase's GenericTable constraint (interfaces alone are
+ * not assignable to an index signature type).
+ */
+
 type Table<Row, Insert = Partial<Row>, Update = Partial<Row>> = {
   Row: Row & Record<string, unknown>;
   Insert: Insert & Record<string, unknown>;

@@ -1,5 +1,6 @@
 type LogLevel = "info" | "warn" | "error";
 
+/** Structured single-line logs: easy to read in Vercel and to grep. */
 export function log(level: LogLevel, event: string, data: Record<string, unknown> = {}): void {
   const entry = {
     ts: new Date().toISOString(),

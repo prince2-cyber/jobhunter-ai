@@ -18,6 +18,7 @@ function pickTag(xml: string, tag: string): string {
   return plain?.[1]?.trim() ?? "";
 }
 
+/** Minimal RSS 2.0 parser. Enough for job feeds, with no extra dependency. */
 export function parseRss(xml: string): RssItem[] {
   const items: RssItem[] = [];
   const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) ?? [];
@@ -46,6 +47,7 @@ const WWR_FEEDS = [
 ];
 
 function splitCompanyTitle(title: string): { company: string; role: string } {
+  // We Work Remotely titles look like "Company: Job Title".
   const separator = title.indexOf(":");
   if (separator > 0 && separator < title.length - 2) {
     return { company: title.slice(0, separator).trim(), role: title.slice(separator + 1).trim() };
@@ -53,6 +55,7 @@ function splitCompanyTitle(title: string): { company: string; role: string } {
   return { company: "", role: title.trim() };
 }
 
+/** Official We Work Remotely RSS feeds. */
 export const weWorkRemotelyAdapter: DiscoveryAdapter = {
   id: "weworkremotely",
   name: "We Work Remotely",
@@ -91,6 +94,10 @@ export const weWorkRemotelyAdapter: DiscoveryAdapter = {
   },
 };
 
+/**
+ * Generic RSS adapter for company career pages and other compliant feeds.
+ * Configure with COMPANY_FEED_URLS (comma-separated RSS/Atom URLs).
+ */
 export const companyFeedAdapter: DiscoveryAdapter = {
   id: "company_feed",
   name: "Company career feeds",

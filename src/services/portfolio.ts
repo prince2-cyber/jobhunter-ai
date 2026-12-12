@@ -1,6 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
+/** Portfolio attachment loaded from disk. The owner uploads the approved PDF. */
+
 const PORTFOLIO_CANDIDATES = [
   "public/portfolio/PORTFOLIO.pdf",
   "public/PORTFOLIO.pdf",

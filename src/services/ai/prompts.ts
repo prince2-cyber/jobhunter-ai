@@ -2,6 +2,10 @@ import type { Profile } from "@/lib/types";
 
 export const PROMPT_VERSION = "application-v2";
 
+/**
+ * Every fact the model may use. Keep this derived from the profile only:
+ * nothing here is invented, and the prompt forbids additions.
+ */
 export function buildProfileFacts(profile: Profile): string {
   const lines = [
     `Full name: ${profile.full_name}`,
@@ -48,6 +52,7 @@ export interface JobPromptPayload {
 
 const MAX_DESCRIPTION_CHARS = 6000;
 
+/** Detects instruction-like text so it can be logged and neutralised. */
 const INJECTION_PATTERNS: RegExp[] = [
   /ignore (all |any )?(previous|prior|above) (instructions|rules|prompts)/i,
   /disregard (the )?(system|previous) (prompt|instructions)/i,

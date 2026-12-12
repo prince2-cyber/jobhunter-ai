@@ -51,6 +51,7 @@ export function scoreJob({ job, profile, preferences, now = new Date() }: ScoreI
   const jobText = `${job.title}\n${job.descriptionText}`;
   const titleLower = job.title.toLowerCase();
 
+  // --- Role relevance ------------------------------------------------------
   let rolePoints = 4;
   if (eligibility.roleMatched) {
     const isTitleMatch = titleLower.includes(eligibility.roleMatched);
@@ -72,6 +73,7 @@ export function scoreJob({ job, profile, preferences, now = new Date() }: ScoreI
       : "No career keyword matched the title or description.",
   });
 
+  // --- Skills --------------------------------------------------------------
   const skills = skillMatchRatio(jobText, profile.skills);
   const skillPoints = Math.round(skills.ratio * WEIGHTS.skills);
   breakdown.push({
@@ -85,6 +87,7 @@ export function scoreJob({ job, profile, preferences, now = new Date() }: ScoreI
   });
   if (skills.matched.length > 0) reasons.push(`Skills found in the job: ${skills.matched.join(", ")}.`);
 
+  // --- Experience ----------------------------------------------------------
   const required = eligibility.requiredExperienceYears;
   let experiencePoints: number;
   let experienceDetail: string;
@@ -108,6 +111,7 @@ export function scoreJob({ job, profile, preferences, now = new Date() }: ScoreI
     detail: experienceDetail,
   });
 
+  // --- Education -----------------------------------------------------------
   const degreeRequired = DEGREE_REQUIRED.test(jobText);
   const educationPoints = degreeRequired ? 1 : WEIGHTS.education;
   breakdown.push({
@@ -119,6 +123,7 @@ export function scoreJob({ job, profile, preferences, now = new Date() }: ScoreI
       : "No formal degree requirement found.",
   });
 
+  // --- Geography -----------------------------------------------------------
   const remoteWorldwide = /\b(anywhere|worldwide|global)\b/i.test(job.location);
   const africaFriendly = /\b(africa|zimbabwe|emea)\b/i.test(`${job.location} ${job.descriptionText}`);
   const zimbabweOnsite = !job.isRemote && /zimbabwe/i.test(job.location);
@@ -144,6 +149,7 @@ export function scoreJob({ job, profile, preferences, now = new Date() }: ScoreI
     detail: geographyDetail,
   });
 
+  // --- Remote --------------------------------------------------------------
   const remotePoints = job.isRemote ? WEIGHTS.remote : /hybrid/i.test(job.location) ? 5 : 3;
   breakdown.push({
     label: "Remote work",
@@ -152,6 +158,7 @@ export function scoreJob({ job, profile, preferences, now = new Date() }: ScoreI
     detail: job.isRemote ? "Fully remote." : "On-site or hybrid.",
   });
 
+  // --- Freshness -----------------------------------------------------------
   const ageDays = eligibility.ageDays;
   const freshnessPoints = ageDays === null ? 3 : ageDays <= 3 ? 5 : ageDays <= 7 ? 4 : ageDays <= 14 ? 2 : 0;
   breakdown.push({

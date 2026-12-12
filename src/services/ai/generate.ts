@@ -30,11 +30,13 @@ const FORBIDDEN_CLAIMS = [
   /\b(reference|references) available\b/i,
 ];
 
+/** True when the text adds claims the profile does not support. */
 export function findUnsupportedClaims(text: string, profile: Profile): string[] {
   const problems: string[] = [];
   for (const pattern of FORBIDDEN_CLAIMS) {
     if (pattern.test(text)) problems.push(pattern.source);
   }
+  // A degree title would contradict the uncommon.org qualification.
   if (/degree/i.test(text) && !/uncommon\.org/i.test(text) && !/uncommon\.org/i.test(profile.education)) {
     problems.push("mentions a degree");
   }
@@ -54,6 +56,7 @@ function firstName(fullName: string): string {
   return first || "there";
 }
 
+/** Deterministic, profile-only fallback used when the model is unavailable. */
 export function buildTemplateApplication(profile: Profile, job: JobPromptPayload): GeneratedApplication {
   const skills = matchedSkills(`${job.title} ${job.descriptionText}`, profile.skills);
   const topSkills = (skills.length > 0 ? skills : profile.skills).slice(0, 4);

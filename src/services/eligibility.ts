@@ -99,6 +99,7 @@ const SKILL_ALIASES: Record<string, string[]> = {
 export function parseRequiredExperienceYears(text: string): number | null {
   const haystack = text.toLowerCase();
 
+  // Specific patterns first: ranges and explicit minimums.
   const specificPatterns = [
     /(\d{1,2})\s*(?:-|–|to)\s*\d{1,2}\s*years?/g,
     /(?:minimum|min\.?|at least)\s*(?:of\s*)?(\d{1,2})\s*years?/g,
@@ -116,6 +117,7 @@ export function parseRequiredExperienceYears(text: string): number | null {
     return Math.max(...collected);
   }
 
+  // Fallback: a plain "N years of experience" statement.
   const fallback = /(\d{1,2})\s*years?(?:\s+of)?\s+(?:professional|relevant|proven|hands-on)?\s*experience/g;
   let max: number | null = null;
   for (const match of haystack.matchAll(fallback)) {

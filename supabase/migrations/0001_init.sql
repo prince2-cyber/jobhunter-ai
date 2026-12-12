@@ -5,6 +5,9 @@
 
 create extension if not exists "pgcrypto";
 
+-- ---------------------------------------------------------------------------
+-- profiles
+-- ---------------------------------------------------------------------------
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   email text not null,
@@ -25,6 +28,9 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 
+-- ---------------------------------------------------------------------------
+-- job_preferences
+-- ---------------------------------------------------------------------------
 create table if not exists public.job_preferences (
   user_id uuid primary key references public.profiles (id) on delete cascade,
   role_keywords text[] not null default array['Product Designer','UI/UX Designer','Graphic Designer','Junior Visual Designer','IT Support'],
@@ -40,6 +46,9 @@ create table if not exists public.job_preferences (
   updated_at timestamptz not null default now()
 );
 
+-- ---------------------------------------------------------------------------
+-- automation_settings
+-- ---------------------------------------------------------------------------
 create table if not exists public.automation_settings (
   user_id uuid primary key references public.profiles (id) on delete cascade,
   auto_send boolean not null default true,
@@ -51,6 +60,9 @@ create table if not exists public.automation_settings (
   updated_at timestamptz not null default now()
 );
 
+-- ---------------------------------------------------------------------------
+-- discovered_jobs
+-- ---------------------------------------------------------------------------
 create table if not exists public.discovered_jobs (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -81,6 +93,9 @@ create index if not exists discovered_jobs_user_seen_idx on public.discovered_jo
 create index if not exists discovered_jobs_user_company_title_idx on public.discovered_jobs (user_id, company_normalized, title_normalized);
 create index if not exists discovered_jobs_user_published_idx on public.discovered_jobs (user_id, published_at desc nulls last);
 
+-- ---------------------------------------------------------------------------
+-- job_scores
+-- ---------------------------------------------------------------------------
 create table if not exists public.job_scores (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -96,6 +111,9 @@ create table if not exists public.job_scores (
 
 create index if not exists job_scores_user_verdict_idx on public.job_scores (user_id, verdict, score desc);
 
+-- ---------------------------------------------------------------------------
+-- applications
+-- ---------------------------------------------------------------------------
 create table if not exists public.applications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -118,6 +136,9 @@ create table if not exists public.applications (
 create index if not exists applications_user_status_idx on public.applications (user_id, status, created_at desc);
 create index if not exists applications_user_sent_idx on public.applications (user_id, sent_at desc nulls last);
 
+-- ---------------------------------------------------------------------------
+-- application_documents
+-- ---------------------------------------------------------------------------
 create table if not exists public.application_documents (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -130,6 +151,9 @@ create table if not exists public.application_documents (
 
 create index if not exists application_documents_app_idx on public.application_documents (application_id);
 
+-- ---------------------------------------------------------------------------
+-- connected_accounts
+-- ---------------------------------------------------------------------------
 create table if not exists public.connected_accounts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -144,6 +168,9 @@ create table if not exists public.connected_accounts (
   constraint connected_accounts_provider_unique unique (user_id, provider)
 );
 
+-- ---------------------------------------------------------------------------
+-- automation_runs
+-- ---------------------------------------------------------------------------
 create table if not exists public.automation_runs (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references public.profiles (id) on delete cascade,
@@ -159,6 +186,9 @@ create table if not exists public.automation_runs (
 
 create index if not exists automation_runs_user_started_idx on public.automation_runs (user_id, started_at desc);
 
+-- ---------------------------------------------------------------------------
+-- email_logs
+-- ---------------------------------------------------------------------------
 create table if not exists public.email_logs (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -174,6 +204,9 @@ create table if not exists public.email_logs (
 
 create index if not exists email_logs_user_created_idx on public.email_logs (user_id, created_at desc);
 
+-- ---------------------------------------------------------------------------
+-- recruiter_contacts (verified destinations only)
+-- ---------------------------------------------------------------------------
 create table if not exists public.recruiter_contacts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -190,6 +223,9 @@ create table if not exists public.recruiter_contacts (
 
 create index if not exists recruiter_contacts_company_idx on public.recruiter_contacts (user_id, lower(company));
 
+-- ---------------------------------------------------------------------------
+-- updated_at triggers
+-- ---------------------------------------------------------------------------
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
@@ -212,6 +248,9 @@ drop trigger if exists applications_set_updated_at on public.applications;
 create trigger applications_set_updated_at before update on public.applications
 for each row execute function public.set_updated_at();
 
+-- ---------------------------------------------------------------------------
+-- new user bootstrap
+-- ---------------------------------------------------------------------------
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -245,6 +284,9 @@ create trigger on_auth_user_created
 after insert on auth.users
 for each row execute function public.handle_new_user();
 
+-- ---------------------------------------------------------------------------
+-- row level security
+-- ---------------------------------------------------------------------------
 alter table public.profiles enable row level security;
 alter table public.job_preferences enable row level security;
 alter table public.automation_settings enable row level security;
@@ -280,6 +322,8 @@ create policy "applications_own" on public.applications for all using (auth.uid(
 drop policy if exists "application_documents_own" on public.application_documents;
 create policy "application_documents_own" on public.application_documents for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
+-- OAuth tokens are never readable from the browser: select is denied, the UI
+-- reads only account_email and status through a security-definer view below.
 drop policy if exists "connected_accounts_own" on public.connected_accounts;
 create policy "connected_accounts_own" on public.connected_accounts
   for select using (false);
@@ -287,6 +331,9 @@ drop policy if exists "connected_accounts_delete_own" on public.connected_accoun
 create policy "connected_accounts_delete_own" on public.connected_accounts
   for delete using (auth.uid() = user_id);
 
+-- Safe projection: token columns never leave the database. The view is owned
+-- by the migration role, so it can read the rows the caller owns without
+-- exposing the encrypted tokens.
 create or replace view public.connected_accounts_safe as
 select id, user_id, provider, account_email, status, connected_at
 from public.connected_accounts

@@ -31,6 +31,11 @@ interface HimalayasResponse {
   data?: HimalayasJob[];
 }
 
+/**
+ * Himalayas public jobs API. The response shape changes from time to time, so
+ * every field is read defensively and malformed records are skipped.
+ * Docs: https://himalayas.app/jobs/api
+ */
 export const himalayasAdapter: DiscoveryAdapter = {
   id: "himalayas",
   name: "Himalayas",

@@ -1,5 +1,13 @@
 import { emailDomain, isDisposableEmail, isFreeEmailDomain } from "./text";
 
+/**
+ * Destination verification.
+ *
+ * An email address is only usable when it came from the source listing itself
+ * and can be traced back to that listing. Guessed addresses (firstname@,
+ * hr@ built from a domain) are never produced by this module.
+ */
+
 export interface DestinationJob {
   sourceUrl: string;
   applicationMethod: string;

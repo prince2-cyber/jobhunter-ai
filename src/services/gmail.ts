@@ -1,5 +1,10 @@
 import { publicEnv } from "@/lib/env";
 
+/**
+ * Gmail REST integration. Only the gmail.send scope is requested, plus a
+ * userinfo scope to display the connected address. No email is ever read.
+ */
+
 export const GMAIL_SCOPES = [
   "https://www.googleapis.com/auth/gmail.send",
   "https://www.googleapis.com/auth/userinfo.email",
@@ -102,6 +107,7 @@ function base64Lines(input: string): string {
 }
 
 function encodeHeader(value: string): string {
+  // Keep headers ASCII-safe without breaking normal addresses.
   return value.replace(/[\r\n]+/g, " ").trim();
 }
 
@@ -197,6 +203,7 @@ export async function sendGmailMessage(params: {
   return { messageId: data.id, threadId: data.threadId ?? null };
 }
 
+/** True when the send scope was actually granted. */
 export function hasSendScope(scope: string): boolean {
   return scope.includes("gmail.send") || scope.includes("mail.google.com");
 }

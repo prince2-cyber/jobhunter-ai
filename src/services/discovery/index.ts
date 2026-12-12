@@ -6,6 +6,7 @@ import { himalayasAdapter } from "./himalayas";
 import { behanceAdapter, dribbbleAdapter, indeedAdapter, linkedinAdapter, wellfoundAdapter } from "./restricted";
 import { log } from "@/lib/logger";
 
+/** Order matters: the most reliable feeds run first. */
 export const adapters: DiscoveryAdapter[] = [
   remotiveAdapter,
   remoteOkAdapter,
@@ -32,6 +33,9 @@ export interface SourceReport {
   unavailable?: string;
 }
 
+/**
+ * Runs every adapter concurrently. One failing source never stops the others.
+ */
 export async function runDiscovery(context: DiscoveryContext): Promise<{
   jobs: Awaited<ReturnType<DiscoveryAdapter["fetchJobs"]>>["jobs"];
   reports: SourceReport[];

@@ -16,6 +16,7 @@ export const viewport: Viewport = {
   ],
 };
 
+/** Applies the saved theme before paint to avoid a flash. */
 const themeScript = `
 (function(){
   try {

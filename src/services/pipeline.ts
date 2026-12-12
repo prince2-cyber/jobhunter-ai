@@ -54,6 +54,7 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/** Maps a stored job row to the camelCase shape used by the services. */
 export interface JobView {
   company: string;
   title: string;
@@ -95,6 +96,11 @@ function generationPayload(job: JobView) {
   };
 }
 
+/**
+ * Full daily pipeline for one user:
+ * discover -> normalize -> dedupe -> score -> generate -> verify -> send -> log.
+ * Idempotent per day through the automation_runs unique key.
+ */
 export async function runDailyPipeline(
   admin: Admin,
   options: { userId: string; trigger: "cron" | "manual"; now?: Date },
@@ -103,6 +109,7 @@ export async function runDailyPipeline(
   const runKey = `${options.userId}:${harareDateKey(now)}`;
   const stats = emptyStats();
 
+  // --- 1. Lock -------------------------------------------------------------
   const { data: existingRun } = await admin
     .from("automation_runs")
     .select("*")
@@ -156,6 +163,7 @@ export async function runDailyPipeline(
   const runId = run.id;
 
   try {
+    // --- 2. Load configuration -------------------------------------------
     const [{ data: profile }, { data: preferences }, { data: settings }] = await Promise.all([
       admin.from("profiles").select("*").eq("id", options.userId).single(),
       admin.from("job_preferences").select("*").eq("user_id", options.userId).maybeSingle(),
@@ -171,6 +179,7 @@ export async function runDailyPipeline(
       return { runId, status: "partial", stats, error: reason };
     }
 
+    // --- 3. Discovery -----------------------------------------------------
     const since = new Date(now.getTime() - preferences.max_job_age_days * 86_400_000).toISOString();
     const { jobs: rawJobs, reports } = await runDiscovery({
       roleKeywords: preferences.role_keywords,
@@ -191,6 +200,7 @@ export async function runDailyPipeline(
     const { unique, duplicates } = dedupeJobs(normalized);
     stats.duplicates = duplicates;
 
+    // --- 4. Persist new vacancies ---------------------------------------
     const insertedJobs: DiscoveredJob[] = [];
     for (const job of unique.slice(0, MAX_NEW_JOBS_PER_RUN)) {
       const { data, error } = await admin
@@ -232,6 +242,7 @@ export async function runDailyPipeline(
     }
     stats.inserted = insertedJobs.length;
 
+    // --- 5. Eligibility and scoring --------------------------------------
     const evaluableProfile = {
       primary_career: profile.primary_career,
       additional_careers: profile.additional_careers,
@@ -283,6 +294,7 @@ export async function runDailyPipeline(
       if (result.verdict === "qualified") stats.qualified += 1;
     }
 
+    // --- 6. Applications --------------------------------------------------
     const { data: qualified } = await admin
       .from("job_scores")
       .select("job_id, score, discovered_jobs!inner(*)")
@@ -404,6 +416,7 @@ export async function runDailyPipeline(
       }
     }
 
+    // --- 7. Finish --------------------------------------------------------
     const failedSources = stats.sources.filter((source) => source.error).length;
     const status = stats.failed > 0 || failedSources > 0 ? "partial" : "succeeded";
     await finishRun(admin, runId, status, stats, null);
@@ -454,6 +467,10 @@ interface PreparedApplication {
   body: string | null;
 }
 
+/**
+ * Generates the documents and verifies the destination for one job.
+ * Returns null when the application already exists.
+ */
 async function prepareApplication(params: {
   admin: Admin;
   userId: string;
@@ -543,7 +560,7 @@ async function prepareApplication(params: {
     id: application.id,
     status,
     recipientEmail: destination.email,
-    subject: generated.body ? generated.subject : null,
+    subject: generated.subject,
     body: generated.body,
   };
 }

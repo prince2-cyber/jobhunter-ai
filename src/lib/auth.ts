@@ -15,6 +15,7 @@ export async function getCurrentUser(): Promise<User | null> {
   }
 }
 
+/** Redirects to /login when there is no authenticated user. */
 export async function requireUser(): Promise<User> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");

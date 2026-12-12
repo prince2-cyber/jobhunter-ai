@@ -1,7 +1,9 @@
 import type { RawJob } from "@/lib/types";
 
 export interface DiscoveryContext {
+  /** Role keywords used to build queries and to filter feeds. */
   roleKeywords: string[];
+  /** ISO date; adapters should request jobs published at or after this. */
   since: string;
   fetchImpl?: typeof fetch;
   signal?: AbortSignal;
@@ -10,13 +12,16 @@ export interface DiscoveryContext {
 export interface DiscoveryResult {
   jobs: RawJob[];
   error?: string;
+  /** Adapter is known but not available without credentials or a partnership. */
   unavailable?: string;
 }
 
 export interface DiscoveryAdapter {
   id: string;
   name: string;
+  /** Public documentation URL for the data used. */
   docsUrl: string;
+  /** True when the adapter can run with no credentials. */
   available: boolean;
   note?: string;
   fetchJobs(context: DiscoveryContext): Promise<DiscoveryResult>;

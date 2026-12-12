@@ -1,3 +1,5 @@
+/** Domain types shared by the UI, API routes and services. */
+
 export type JobSource =
   | "remotive"
   | "remoteok"
@@ -219,6 +221,7 @@ export interface DashboardMetrics {
   responseRate: number;
 }
 
+/** Normalized job as delivered by a discovery adapter. */
 export interface RawJob {
   source: JobSource;
   sourceJobId: string;

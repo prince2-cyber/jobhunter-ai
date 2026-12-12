@@ -32,6 +32,7 @@ export interface NormalizedJob {
 
 const URL_RE = /https?:\/\/[^\s<>"')]+/gi;
 
+/** Decision order: explicit email > official application URL > form > unknown. */
 function resolveApplication(
   job: RawJob,
 ): Pick<NormalizedJob, "applicationMethod" | "applicationUrl" | "applicationEmail"> {
@@ -49,6 +50,7 @@ function resolveApplication(
 
   const method: ApplicationMethod = job.applicationMethod ?? (email ? "email" : url ? "url" : "unknown");
 
+  // Only trust an email when the adapter or the description actually provides one.
   return {
     applicationMethod: method === "email" && !email ? "url" : method,
     applicationUrl: url,
@@ -94,6 +96,7 @@ export function normalizeJob(job: RawJob, now: Date = new Date()): NormalizedJob
   };
 }
 
+/** Removes duplicates inside one batch, keeping the earliest publication. */
 export function dedupeJobs<T extends { dedupeHash: string; publishedAt: string | null }>(jobs: T[]): {
   unique: T[];
   duplicates: number;

@@ -34,6 +34,7 @@ export function buildSummaryText(input: SummaryInput): string {
   ].join("\n");
 }
 
+/** Optional email notification through Resend. Failure never breaks the run. */
 export async function sendDailySummary(input: SummaryInput): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.NOTIFICATION_FROM_EMAIL;

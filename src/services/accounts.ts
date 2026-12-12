@@ -10,6 +10,10 @@ export interface GmailCredentials {
   accessToken: string;
 }
 
+/**
+ * Returns a usable Gmail access token, refreshing it when it is close to
+ * expiry and persisting the new encrypted token.
+ */
 export async function getGmailCredentials(
   admin: SupabaseClient<Database>,
   userId: string,
@@ -62,6 +66,7 @@ export async function getGmailCredentials(
   }
 }
 
+/** Used by the OAuth callback to label the account after connecting. */
 export async function describeGmailAccount(accessToken: string): Promise<string | null> {
   return fetchGmailAccountEmail(accessToken);
 }

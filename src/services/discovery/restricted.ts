@@ -1,5 +1,14 @@
 import type { DiscoveryAdapter, DiscoveryResult } from "./types";
 
+/**
+ * Sources without a public, permitted jobs API.
+ *
+ * These adapters are intentionally inactive. Scraping them would bypass their
+ * terms of service, so the platform reports the real state instead of faking
+ * results. Turn one on only after you hold official API or partner access:
+ * add the credentials to the environment and replace `fetchJobs`.
+ */
+
 function unavailableAdapter(
   id: string,
   name: string,

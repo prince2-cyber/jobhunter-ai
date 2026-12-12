@@ -19,6 +19,10 @@ interface RemotiveResponse {
   jobs?: RemotiveJob[];
 }
 
+/**
+ * Remotive public API. Personal job-search use only, with attribution back to
+ * the listing URL. Docs: https://remotive.com/api/remote-jobs
+ */
 export const remotiveAdapter: DiscoveryAdapter = {
   id: "remotive",
   name: "Remotive",
