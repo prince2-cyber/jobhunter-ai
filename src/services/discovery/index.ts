@@ -3,6 +3,8 @@ import { remotiveAdapter } from "./remotive";
 import { remoteOkAdapter } from "./remoteok";
 import { companyFeedAdapter, weWorkRemotelyAdapter } from "./rss";
 import { himalayasAdapter } from "./himalayas";
+import { jobicyAdapter } from "./jobicy";
+import { arbeitnowAdapter } from "./arbeitnow";
 import { behanceAdapter, dribbbleAdapter, indeedAdapter, linkedinAdapter, wellfoundAdapter } from "./restricted";
 import { log } from "@/lib/logger";
 
@@ -12,6 +14,8 @@ export const adapters: DiscoveryAdapter[] = [
   remoteOkAdapter,
   weWorkRemotelyAdapter,
   himalayasAdapter,
+  jobicyAdapter,
+  arbeitnowAdapter,
   companyFeedAdapter,
   linkedinAdapter,
   wellfoundAdapter,

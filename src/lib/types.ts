@@ -5,6 +5,8 @@ export type JobSource =
   | "remoteok"
   | "weworkremotely"
   | "himalayas"
+  | "jobicy"
+  | "arbeitnow"
   | "company_feed"
   | "linkedin"
   | "wellfound"

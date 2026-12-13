@@ -58,6 +58,8 @@ const SENIOR_TITLE_WORDS = [
 
 const US_ONLY_PATTERNS = [
   /\b(us|u\.s\.|united states)[- ]only\b/i,
+  /\bcurrently based in the (us|u\.s\.|united states)\b/i,
+  /\b(based|located|residing|resident) in the (us|u\.s\.|united states)\b/i,
   /\bmust be (located|based|residing|resident) in the (us|u\.s\.|united states)\b/i,
   /\bmust be authorized to work in the (us|u\.s\.|united states)\b/i,
   /\bauthorized to work in the (us|u\.s\.)\b/i,
@@ -224,7 +226,10 @@ export function evaluateEligibility(
   const onsiteZimbabwe = !job.isRemote && /zimbabwe/i.test(locationText);
 
   if (job.isRemote) {
-    if (!remoteWorldwide && !africaFriendly) {
+    const unspecifiedRegion = !job.location || /^remote$/i.test(job.location.trim());
+    if (unspecifiedRegion) {
+      notes.push("Remote region is not specified. Confirm it is open to your location before applying.");
+    } else if (!remoteWorldwide && !africaFriendly) {
       rejectionReasons.push(
         `Remote role is limited to a region you are not in (${job.location || "unspecified region"}).`,
       );
