@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
     "/api/health": ["./public/portfolio/PORTFOLIO.pdf"],
     "/api/cron/daily": ["./public/portfolio/PORTFOLIO.pdf"],
     "/api/automation/run": ["./public/portfolio/PORTFOLIO.pdf"],
+    // These pages show whether the portfolio is present.
+    "/profile": ["./public/portfolio/PORTFOLIO.pdf"],
+    "/automation": ["./public/portfolio/PORTFOLIO.pdf"],
   },
   experimental: {
     serverActions: {
