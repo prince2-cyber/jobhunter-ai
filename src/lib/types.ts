@@ -182,7 +182,7 @@ export interface RunStats {
   sent: number;
   actionRequired: number;
   failed: number;
-  sources: Array<{ source: string; fetched: number; error?: string }>;
+  sources: Array<{ source: string; fetched: number; error?: string; unavailable?: string }>;
 }
 
 export interface EmailLog {

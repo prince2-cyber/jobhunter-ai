@@ -50,6 +50,11 @@ export function emptyStats(): RunStats {
   };
 }
 
+export function deriveRunStatus(stats: Pick<RunStats, "failed" | "sources">): "succeeded" | "partial" {
+  const failedSources = stats.sources.filter((source) => source.error).length;
+  return stats.failed > 0 || failedSources > 0 ? "partial" : "succeeded";
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -189,7 +194,8 @@ export async function runDailyPipeline(
     stats.sources = reports.map((report) => ({
       source: report.source,
       fetched: report.fetched,
-      error: report.error ?? report.unavailable,
+      error: report.error,
+      unavailable: report.unavailable,
     }));
 
     const normalized: NormalizedJob[] = [];
@@ -417,8 +423,7 @@ export async function runDailyPipeline(
     }
 
     // --- 7. Finish --------------------------------------------------------
-    const failedSources = stats.sources.filter((source) => source.error).length;
-    const status = stats.failed > 0 || failedSources > 0 ? "partial" : "succeeded";
+    const status = deriveRunStatus(stats);
     await finishRun(admin, runId, status, stats, null);
 
     if (settings?.notify_email) {

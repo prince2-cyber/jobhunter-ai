@@ -27,7 +27,7 @@ export function buildSummaryText(input: SummaryInput): string {
     "Sources:",
     ...stats.sources.map(
       (source) =>
-        `- ${source.source}: ${source.fetched}${source.error ? ` (error: ${source.error})` : ""}`,
+        `- ${source.source}: ${source.fetched}${source.error ? ` (error: ${source.error})` : source.unavailable ? ` (unavailable: ${source.unavailable})` : ""}`,
     ),
     "",
     `Open the dashboard: ${input.dashboardUrl}`,

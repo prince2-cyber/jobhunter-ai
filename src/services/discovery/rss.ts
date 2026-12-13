@@ -43,7 +43,7 @@ export function parseRss(xml: string): RssItem[] {
 const WWR_FEEDS = [
   { url: "https://weworkremotely.com/categories/remote-design-jobs.rss", label: "design" },
   { url: "https://weworkremotely.com/categories/remote-product-jobs.rss", label: "product" },
-  { url: "https://weworkremotely.com/categories/remote-support-jobs.rss", label: "support" },
+  { url: "https://weworkremotely.com/categories/remote-customer-support-jobs.rss", label: "customer support" },
 ];
 
 function splitCompanyTitle(title: string): { company: string; role: string } {

@@ -44,7 +44,7 @@ export default async function LogsPage() {
                     {run.stats?.sources && run.stats.sources.length > 0 ? (
                       <p className="mt-1 truncate text-[0.6875rem] faint">
                         {run.stats.sources
-                          .map((source) => `${source.source}: ${source.fetched}${source.error ? " (error)" : ""}`)
+                          .map((source) => `${source.source}: ${source.fetched}${source.error ? " (error)" : source.unavailable ? " (unavailable)" : ""}`)
                           .join(" · ")}
                       </p>
                     ) : null}
