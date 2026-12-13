@@ -6,11 +6,18 @@ import { errorMessage } from "@/lib/logger";
  *
  * Public callers of the route should not be able to make the app query
  * Supabase and read the PDF on every request, so one run of the checks is
- * reused for a minute and parallel callers share the run in progress.
+ * reused, and parallel callers share the run in progress. A passing verdict
+ * is kept for a minute; a failing one is kept for a few seconds only.
  */
 
-/** How long one set of checks is reused. Keeps public calls cheap. */
-const CACHE_TTL_MS = 60_000;
+/** A passing verdict is reused for a minute. Keeps public calls cheap. */
+const PASS_TTL_MS = 60_000;
+/** A failing verdict expires fast, so a recovery or a new outage shows up soon. */
+const FAIL_TTL_MS = 5_000;
+
+function ttlFor(report: HealthReport): number {
+  return report.ok ? PASS_TTL_MS : FAIL_TTL_MS;
+}
 
 const REQUIRED = [
   "NEXT_PUBLIC_APP_URL",
@@ -128,13 +135,13 @@ async function buildReport(): Promise<HealthReport> {
   };
 }
 
-/** One run of the checks at most every CACHE_TTL_MS, and one at a time. */
+/** One run of the checks per cache window, and one at a time. */
 export async function getHealthReport(): Promise<{
   report: HealthReport;
   fromCache: boolean;
   cacheAgeSeconds: number;
 }> {
-  if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
+  if (cached && Date.now() - cached.at < ttlFor(cached.report)) {
     return {
       report: cached.report,
       fromCache: true,

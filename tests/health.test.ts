@@ -95,12 +95,36 @@ describe("/api/health", () => {
     expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2);
   });
 
+  it("lets a failing verdict expire in a few seconds", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+      const auth = { authorization: `Bearer ${SECRET}` };
+
+      const first = await readJson(await GET(makeRequest(auth)));
+      expect(first.fromCache).toBe(false);
+      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2);
+
+      // A moment later the failure is still reused.
+      expect((await readJson(await GET(makeRequest(auth)))).fromCache).toBe(true);
+      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2);
+
+      // After five seconds the checks run again.
+      await vi.advanceTimersByTimeAsync(6000);
+      expect((await readJson(await GET(makeRequest(auth)))).fromCache).toBe(false);
+      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("reports ok false and 503 when a required variable is missing", async () => {
     vi.stubEnv("CRON_SECRET", SECRET);
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
 
     const anonymous = await GET(makeRequest());
     expect(anonymous.status).toBe(503);
+    expect(anonymous.headers.get("cache-control")).toBe("no-store");
     expect(await readJson(anonymous)).toEqual({ ok: false });
 
     const authorized = await GET(makeRequest({ authorization: `Bearer ${SECRET}` }));

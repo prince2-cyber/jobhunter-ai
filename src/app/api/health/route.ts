@@ -22,11 +22,17 @@ export async function GET(request: NextRequest) {
   const { report, fromCache, cacheAgeSeconds } = await getHealthReport();
   const status = report.ok ? 200 : 503;
 
-  // Callers without the secret get the verdict only, and may let a CDN hold it briefly.
+  // Callers without the secret get the verdict only. A pass may be held
+  // briefly by a CDN; a failure must not be, so a recovery shows at once.
   if (!authorized) {
     return NextResponse.json(
       { ok: report.ok },
-      { status, headers: { "cache-control": "public, max-age=30, s-maxage=30" } },
+      {
+        status,
+        headers: {
+          "cache-control": report.ok ? "public, max-age=30, s-maxage=30" : "no-store",
+        },
+      },
     );
   }
 
