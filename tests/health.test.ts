@@ -1,0 +1,92 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GET } from "@/app/api/health/route";
+
+const SECRET = "test-cron-secret";
+
+/** Minimal NextRequest stand-in: the route only reads the headers. */
+function makeRequest(headers: Record<string, string> = {}) {
+  return { headers: new Headers(headers) } as Parameters<typeof GET>[0];
+}
+
+async function readJson(response: Response): Promise<Record<string, unknown>> {
+  return (await response.json()) as Record<string, unknown>;
+}
+
+describe("/api/health", () => {
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://jobhunter.example.com");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key-at-least-20-chars-long");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "service-role-key-at-least-20-chars");
+    vi.stubEnv("CRON_SECRET", SECRET);
+    vi.stubEnv("OPENAI_API_KEY", "");
+    // No network: Supabase and the portfolio URL both answer 200.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 200 })),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("returns only ok when no token is sent", async () => {
+    const response = await GET(makeRequest());
+    const body = await readJson(response);
+
+    expect(response.status).toBe(200);
+    expect(body).toEqual({ ok: true });
+    expect(body).not.toHaveProperty("env");
+    expect(body).not.toHaveProperty("checks");
+  });
+
+  it("returns only ok when the token is wrong", async () => {
+    const response = await GET(makeRequest({ authorization: "Bearer wrong-secret" }));
+    const body = await readJson(response);
+
+    expect(response.status).toBe(200);
+    expect(body).toEqual({ ok: true });
+    expect(JSON.stringify(body)).not.toContain("SUPABASE");
+  });
+
+  it("returns env and checks when the token is right", async () => {
+    const response = await GET(makeRequest({ authorization: `Bearer ${SECRET}` }));
+    const body = await readJson(response);
+
+    expect(response.status).toBe(200);
+    expect(body.ok).toBe(true);
+    expect(body.env).toMatchObject({
+      required: {
+        NEXT_PUBLIC_APP_URL: true,
+        NEXT_PUBLIC_SUPABASE_URL: true,
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: true,
+        SUPABASE_SERVICE_ROLE_KEY: true,
+        CRON_SECRET: true,
+      },
+      optional: { OPENAI_API_KEY: false },
+      missingRequired: [],
+    });
+    expect(body.checks).toMatchObject({
+      supabase: { ok: true, detail: "HTTP 200" },
+      portfolioFile: { ok: true },
+    });
+    expect(body.checkedAt).toEqual(expect.any(String));
+  });
+
+  it("reports ok false and 503 when a required variable is missing", async () => {
+    vi.stubEnv("CRON_SECRET", SECRET);
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+
+    const anonymous = await GET(makeRequest());
+    expect(anonymous.status).toBe(503);
+    expect(await readJson(anonymous)).toEqual({ ok: false });
+
+    const authorized = await GET(makeRequest({ authorization: `Bearer ${SECRET}` }));
+    expect(authorized.status).toBe(503);
+    expect((await readJson(authorized)).env).toMatchObject({
+      missingRequired: ["SUPABASE_SERVICE_ROLE_KEY"],
+    });
+  });
+});
