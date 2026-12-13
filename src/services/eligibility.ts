@@ -54,6 +54,11 @@ const SENIOR_TITLE_WORDS = [
   "chief",
   "manager",
   "architect",
+  "mid-level",
+  "mid level",
+  "experienced",
+  "seasoned",
+  "expert",
 ];
 
 const US_ONLY_PATTERNS = [
@@ -202,6 +207,9 @@ export function evaluateEligibility(
   const limit = Math.max(0, preferences.max_experience_years);
   if (isSeniorTitle(job.title)) {
     rejectionReasons.push(`Seniority in the title (${job.title.trim()}) is above the entry/junior level.`);
+  }
+  if (/\b(as a senior|senior (product|ux|ui|graphic|visual|service|interaction) designer|senior designer|lead (product|ux|ui|graphic|visual|service|interaction) designer|principal (product|ux|ui|graphic|visual|service|interaction) designer|staff (product|ux|ui|graphic|visual|service|interaction) designer)\b/i.test(job.descriptionText)) {
+    rejectionReasons.push("Seniority in the description is above the entry/junior level.");
   }
   if (requiredExperienceYears !== null && requiredExperienceYears > limit) {
     rejectionReasons.push(

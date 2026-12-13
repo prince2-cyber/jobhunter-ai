@@ -174,16 +174,15 @@ export function scoreJob({ job, profile, preferences, now = new Date() }: ScoreI
   reasons.unshift(...eligibility.notes);
 
   const minScore = preferences.min_score ?? 60;
-  const qualifyingScore = Math.max(0, minScore - 10);
   let verdict: ScoreVerdict;
   if (eligibility.rejectionReasons.length > 0) verdict = "rejected";
-  else if (score >= qualifyingScore) verdict = "qualified";
-  else if (score >= Math.max(0, qualifyingScore - 10)) verdict = "review";
+  else if (score >= minScore) verdict = "qualified";
+  else if (score >= Math.max(0, minScore - 10)) verdict = "review";
   else verdict = "rejected";
 
   const rejectionReasons = [...eligibility.rejectionReasons];
   if (verdict === "rejected" && rejectionReasons.length === 0) {
-    rejectionReasons.push(`Compatibility score ${score} is below your review threshold of ${Math.max(0, qualifyingScore - 10)}.`);
+    rejectionReasons.push(`Compatibility score ${score} is below your review threshold of ${Math.max(0, minScore - 10)}.`);
   }
 
   return { score, verdict, reasons, rejectionReasons, breakdown };
