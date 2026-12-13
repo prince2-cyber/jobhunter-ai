@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { portfolioExists } from "@/services/portfolio";
 import { errorMessage } from "@/lib/logger";
 
@@ -7,8 +7,11 @@ export const dynamic = "force-dynamic";
 /**
  * Deployment health check.
  *
- * Reports which environment variables are set (names only, never values),
- * whether Supabase answers, and whether the portfolio PDF can be read.
+ * Public: returns only { ok } and the status code.
+ * With "Authorization: Bearer <CRON_SECRET>": also lists which environment
+ * variables are set (names only, never values), whether Supabase answers and
+ * whether the portfolio PDF can be read.
+ *
  * Returns 200 when every required variable is set and both checks pass,
  * 503 otherwise.
  */
@@ -67,7 +70,9 @@ async function checkPortfolioUrl(baseUrl: string): Promise<{ ok: boolean; detail
   }
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  const authorized = Boolean(secret) && request.headers.get("authorization") === `Bearer ${secret}`;
   const required = Object.fromEntries(REQUIRED.map((name) => [name, hasValue(name)]));
   const optional = Object.fromEntries(OPTIONAL.map((name) => [name, hasValue(name)]));
   const missingRequired = REQUIRED.filter((name) => !required[name]);
@@ -83,6 +88,13 @@ export async function GET() {
 
   const ok =
     missingRequired.length === 0 && supabase.ok && portfolioFile.ok;
+  const status = ok ? 200 : 503;
+  const headers = { "cache-control": "no-store" };
+
+  // Callers without the secret get the verdict only.
+  if (!authorized) {
+    return NextResponse.json({ ok }, { status, headers });
+  }
 
   return NextResponse.json(
     {
@@ -97,6 +109,6 @@ export async function GET() {
         portfolioUrl: { required: false, url: `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/portfolio/PORTFOLIO.pdf`, ...portfolioUrl },
       },
     },
-    { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } },
+    { status, headers },
   );
 }
