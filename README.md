@@ -87,8 +87,10 @@ npm run build
    | `OPENAI_MODEL` | Optional. Model name for OpenAI. Default `gpt-4o-mini` |
    | `COMPANY_FEED_URLS` | Optional. Comma-separated RSS feeds of target companies |
 
-3. Click **Deploy**. `vercel.json` sets the build command to `npm run typecheck && npm test && npm run build`, so a failing test fails the build and Vercel makes no deployment. `vercel.json` provides this value. If you ever turn on the **Build Command** override in the project settings, put the same command there so both agree.
+3. Click **Deploy**. `vercel.json` sets the build command to `npm run typecheck && npm test && npm run build`, so a failing check fails the build and that version is not served. If you turn on the **Build Command** override in the project settings, put the same command there so both agree.
 4. Open the production URL and create the owner account.
+
+   Keep **Settings → Build and Deployment → Install Command** empty, or set it to `npm ci`. The build runs `npm test`, and `vitest` is a devDependency. An install that drops devDependencies breaks the build. The log then says `vitest: not found` (or `sh: 1: vitest: not found`), the build exits with code 1, and that version is not served. Do not use `npm ci --omit=dev` or `--production`, and do not set `NPM_CONFIG_PRODUCTION` or `NODE_ENV=production` for the build.
 5. Optional: set `OPENAI_API_KEY`, `RESEND_API_KEY` and `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in Project Settings, then redeploy.
 6. Check the deploy wiring at `{NEXT_PUBLIC_APP_URL}/api/health`. Without a token it returns only `{ "ok": true|false }`. With `Authorization: Bearer <CRON_SECRET>` it also lists which environment variables are set (names only), and says if Supabase answers and if `public/portfolio/PORTFOLIO.pdf` can be read. Test it with:
 
