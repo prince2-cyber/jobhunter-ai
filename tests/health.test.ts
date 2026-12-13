@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/health/route";
+import { clearHealthCache } from "@/lib/health-report";
 
 const SECRET = "test-cron-secret";
 
@@ -14,6 +15,7 @@ async function readJson(response: Response): Promise<Record<string, unknown>> {
 
 describe("/api/health", () => {
   beforeEach(() => {
+    clearHealthCache();
     vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://jobhunter.example.com");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key-at-least-20-chars-long");
@@ -73,6 +75,24 @@ describe("/api/health", () => {
       portfolioFile: { ok: true },
     });
     expect(body.checkedAt).toEqual(expect.any(String));
+  });
+
+  it("reuses one run of the checks for public callers", async () => {
+    await GET(makeRequest());
+    await GET(makeRequest());
+
+    // Supabase and the portfolio URL are each called once, not twice.
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2);
+  });
+
+  it("marks the verdict as cached on a second authorized call", async () => {
+    const first = await readJson(await GET(makeRequest({ authorization: `Bearer ${SECRET}` })));
+    const second = await readJson(await GET(makeRequest({ authorization: `Bearer ${SECRET}` })));
+
+    expect(first.fromCache).toBe(false);
+    expect(second.fromCache).toBe(true);
+    expect(second.checkedAt).toBe(first.checkedAt);
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2);
   });
 
   it("reports ok false and 503 when a required variable is missing", async () => {
