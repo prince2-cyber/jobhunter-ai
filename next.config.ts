@@ -4,10 +4,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   serverExternalPackages: ["openai"],
-  // The health route reads the portfolio from disk, so ship it with that
+  // These routes read the portfolio from disk, so ship it with each
   // serverless function. Vercel does not copy public/ into function bundles.
   outputFileTracingIncludes: {
     "/api/health": ["./public/portfolio/PORTFOLIO.pdf"],
+    "/api/cron/daily": ["./public/portfolio/PORTFOLIO.pdf"],
+    "/api/automation/run": ["./public/portfolio/PORTFOLIO.pdf"],
   },
   experimental: {
     serverActions: {
