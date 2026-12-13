@@ -60,6 +60,23 @@ describe("evaluateEligibility", () => {
     expect(result.rejectionReasons.join(" ")).toMatch(/Seniority/);
   });
 
+  it("rejects roles whose description describes senior ownership", () => {
+    const result = evaluateEligibility(
+      { ...baseJob, descriptionText: `${baseJob.descriptionText}\nAs a senior Product Designer, you will lead the team.` },
+      evaluableProfile,
+      preferences,
+      NOW,
+    );
+    expect(result.eligible).toBe(false);
+    expect(result.rejectionReasons.join(" ")).toMatch(/Seniority/);
+  });
+
+  it("detects additional seniority words", () => {
+    expect(isSeniorTitle("Lead Product Designer")).toBe(true);
+    expect(isSeniorTitle("Principal UX Designer")).toBe(true);
+    expect(isSeniorTitle("Mid-level Graphic Designer")).toBe(true);
+  });
+
   it("rejects US-only work authorization", () => {
     const result = evaluateEligibility(
       { ...baseJob, descriptionText: "Candidates must be authorized to work in the United States." },
